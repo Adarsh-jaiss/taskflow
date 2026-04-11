@@ -26,7 +26,6 @@ func registerCustomValidators(v *v10.Validate) {
 	})
 }
 
-
 func FieldErrors(err error) map[string]string {
 	if err == nil {
 		return nil
@@ -49,7 +48,7 @@ func FieldErrors(err error) map[string]string {
 func validationMessage(fe v10.FieldError) string {
 	switch strings.TrimSpace(fe.Tag()) {
 	case "required":
-		return "is required"
+		return "required"
 	case "email", "safe_email":
 		return "must be a valid email"
 	case "alphanum", "alphanumspace", "alphaspace":

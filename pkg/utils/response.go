@@ -6,11 +6,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// type APIResponse struct {
-// 	Success bool      `json:"success"`
-// 	Data    any       `json:"data"`
-// 	Error   *APIError `json:"error"`
-// }
 
 type SuccessResponse struct {
 	Success bool `json:"success" example:"true"`

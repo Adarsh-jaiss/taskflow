@@ -26,6 +26,10 @@ func Routes(db *sql.DB, log *zap.Logger, atomicLevel zap.AtomicLevel, cfg *confi
 	authInteractor := service.NewUserAuthInteractor(authrepo)
 	authController := controllers.NewUserAuthController(authInteractor)
 
+	projectRepo := repository.NewProjectRepository(db)
+	projectInteractor := service.NewProjectInteractor(*projectRepo)
+	projectController := controllers.NewProjectController(projectInteractor)
+
 	r := gin.Default()
 	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
 		customValidator.RegisterOnValidator(v)
@@ -53,13 +57,13 @@ func Routes(db *sql.DB, log *zap.Logger, atomicLevel zap.AtomicLevel, cfg *confi
 	protected := v1.Group("")
 	protected.Use(middleware.AuthMiddleware())
 
-	// projects := protected.Group("/projects")
+	projects := protected.Group("/projects")
 
-	// projects.GET("", projectController.GetProjects)
-	// projects.POST("", projectController.CreateProject)
-	// projects.GET("/:id", projectController.GetProjectByID)
-	// projects.PATCH("/:id", projectController.UpdateProject)
-	// projects.DELETE("/:id", projectController.DeleteProject)
+	projects.GET("", projectController.GetProjects)
+	projects.POST("", projectController.CreateProject)
+	projects.GET("/:id", projectController.GetProjectByID)
+	projects.PATCH("/:id", projectController.UpdateProject)
+	projects.DELETE("/:id", projectController.DeleteProject)
 
 	r.Run()
 }

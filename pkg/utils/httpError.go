@@ -43,3 +43,13 @@ func NewInternalServerError() *HTTPError {
 		},
 	}
 }
+
+func NotFoundError(message string) *HTTPError {
+	return &HTTPError{
+		Status: http.StatusNotFound,
+		Err: &APIError{
+			Code:    "NOT_FOUND",
+			Message: message,
+		},
+	}
+}
