@@ -32,7 +32,7 @@ func CreateDSN(cfg Config) (string, error) {
 		cfg.SSLMode,
 	)
 
-	fmt.Println("dsn", dsn)
+	// fmt.Println("dsn", dsn)
 	return dsn, nil
 }
 

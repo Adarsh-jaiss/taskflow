@@ -145,8 +145,6 @@ docker-compose up -d
 go test -count=1 ./tests/integration -v
 ```
 
-
-
 ### View production logs
 
 Application logs are written using `LOG_DIR`.
@@ -172,7 +170,7 @@ docker exec -it api-server sh -c 'tail -f "${LOG_DIR:-./logs}/app.log"'
 docker exec -it api-server sh -c 'tail -n 200 "${LOG_DIR:-./logs}/app.log"'
 docker exec -it api-server sh -c 'grep "ERROR" "${LOG_DIR:-./logs}/app.log"'
 
-# Increase runtime log verbosity if needed
+# Increase runtime log verbosity if needed by changing the log level to debug
 curl -X POST http://localhost:8080/v1/admin/log-level \
   -H "Content-Type: application/json" \
   -d '{"level":"debug"}'

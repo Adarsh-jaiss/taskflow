@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 
 	db "github.com/adarsh-jaiss/zomato/internal/database"
 	"github.com/adarsh-jaiss/zomato/pkg/config"
@@ -26,11 +25,11 @@ func main() {
 		panic(err)
 	}
 	defer log.Sync()
-	fmt.Println("POSTGRES_USER:", cfg.DBConfig.User)
-	fmt.Println("POSTGRES_PASSWORD:", cfg.DBConfig.Password)
-	fmt.Println("POSTGRES_DB:",cfg.DBConfig.DBName)
-	fmt.Println("POSTGRES_HOST:",cfg.DBConfig.Host)
-	fmt.Println("POSTGRES_PORT:",cfg.DBConfig.Port)
+	// fmt.Println("POSTGRES_USER:", cfg.DBConfig.User)
+	// fmt.Println("POSTGRES_PASSWORD:", cfg.DBConfig.Password)
+	// fmt.Println("POSTGRES_DB:",cfg.DBConfig.DBName)
+	// fmt.Println("POSTGRES_HOST:",cfg.DBConfig.Host)
+	// fmt.Println("POSTGRES_PORT:",cfg.DBConfig.Port)
 
 	dsn, err := db.CreateDSN(db.Config{
 		Host:     cfg.DBConfig.Host,
