@@ -12,8 +12,8 @@ type TaskResponse struct {
 	Description *string             `json:"description" example:"Create endpoints for payment and order confirmation"`
 	Status      models.TaskStatus   `json:"status" example:"in_progress"`
 	Priority    models.TaskPriority `json:"priority" example:"high"`
-	AssigneeID  *string             `json:"assignee_id" example:"550e8400-e29b-41d4-a716-446655440000"`
-	DueDate     *time.Time          `json:"due_date,omitempty" example:"2026-04-20T18:00:00Z"`
+	AssigneeID  *string             `json:"assignee_id" example:"703ad525-3074-46d2-80b5-51c70223baab"`
+	DueDate     *time.Time          `json:"due_date,omitempty" example:"2026-05-20T18:00:00Z"`
 	CreatedAt   time.Time           `json:"created_at" example:"2026-04-13T10:30:00Z"`
 	UpdatedAt   time.Time           `json:"updated_at" example:"2026-04-14T09:15:00Z"`
 }
@@ -23,8 +23,8 @@ type UpdateTaskRequest struct {
 	Description *string              `json:"description,omitempty" binding:"omitempty,min=1,no_html" example:"Add live order status updates for users"`
 	Status      *models.TaskStatus   `json:"status,omitempty" binding:"omitempty,min=1" example:"done"`
 	Priority    *models.TaskPriority `json:"priority,omitempty" binding:"omitempty,min=1" example:"medium"`
-	AssigneeID  *string              `json:"assignee_id,omitempty" binding:"omitempty,uuid4"`
-	DueDate     *time.Time           `json:"due_date,omitempty"`
+	AssigneeID  *string              `json:"assignee_id,omitempty" binding:"omitempty,uuid4" example:"703ad525-3074-46d2-80b5-51c70223baab"`
+	DueDate     *time.Time           `json:"due_date,omitempty" example:"2026-05-22T18:00:00Z"`
 }
 
 type CreateTaskRequest struct {
@@ -32,6 +32,6 @@ type CreateTaskRequest struct {
 	Description *string             `json:"description,omitempty" binding:"omitempty,min=1,no_html" example:"Configure build, test, and lint checks"`
 	Status      models.TaskStatus   `json:"status" binding:"required" example:"todo"`
 	Priority    models.TaskPriority `json:"priority" binding:"required" example:"high"`
-	AssigneeID  *string             `json:"assignee_id,omitempty" binding:"omitempty,uuid4"`
-	DueDate     *time.Time          `json:"due_date,omitempty"`
+	AssigneeID  *string             `json:"assignee_id,omitempty" binding:"omitempty,uuid4" example:"703ad525-3074-46d2-80b5-51c70223baab"`
+	DueDate     *time.Time          `json:"due_date,omitempty" example:"2026-05-25T18:00:00Z"`
 }

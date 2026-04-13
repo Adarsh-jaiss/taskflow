@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"time"
 
 	"github.com/adarsh-jaiss/zomato/internal/api/repository"
 	"github.com/adarsh-jaiss/zomato/internal/api/types/dto"
@@ -78,6 +79,13 @@ func (t *TaskInteractor) CreateTask(ctx context.Context, projectID string, req d
 		return utils.NewBadRequestError("invalid priority")
 	}
 
+	if req.DueDate != nil {
+		now := time.Now()
+		if req.DueDate.Before(now) {
+			return utils.NewBadRequestError("due date cannot be in the past")
+		}
+	}
+
 	status := req.Status
 	if status == "" {
 		status = models.TaskStatusTodo
@@ -143,6 +151,10 @@ func (t *TaskInteractor) UpdateTask(ctx context.Context, req dto.UpdateTaskReque
 	}
 
 	if req.DueDate != nil {
+		now := time.Now()
+		if req.DueDate.Before(now) {
+			return utils.NewBadRequestError("due date cannot be in the past")
+		}
 		existingTask.DueDate = req.DueDate
 	}
 

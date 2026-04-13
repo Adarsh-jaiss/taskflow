@@ -125,6 +125,7 @@ func (t *TasksRepository) CreateTask(ctx context.Context, task models.Task) erro
 		task.ProjectID,
 		task.AssigneeID,
 		task.DueDate,
+		task.CreatedBy,
 	)
 
 	if err != nil {
@@ -139,7 +140,7 @@ func (t *TasksRepository) CreateTask(ctx context.Context, task models.Task) erro
 	}
 	if rows == 0 {
 		log.Error("no rows inserted")
-		return fmt.Errorf("failed to create user")
+		return fmt.Errorf("failed to create task")
 	}
 
 	return nil

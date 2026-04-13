@@ -32,8 +32,6 @@ func GenerateToken(userID, email string, ttype TokenType) (string, error) {
 	switch ttype {
 	case AccessToken:
 		secret = cfg.JWTAccessTokenSecret
-	case RefreshToken:
-		secret = cfg.JWTRefreshTokenSecret
 	default:
 		return "", utils.NewUnauthorizedError("invalid token type")
 	}
@@ -67,8 +65,6 @@ func ValidateToken(ctx context.Context, tokenStr string, ttype TokenType) (*Cust
 	switch ttype {
 	case AccessToken:
 		secret = cfg.JWTAccessTokenSecret
-	case RefreshToken:
-		secret = cfg.JWTRefreshTokenSecret
 	default:
 		return nil, utils.NewUnauthorizedError("invalid token type")
 	}
