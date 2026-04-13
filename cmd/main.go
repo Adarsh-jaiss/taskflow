@@ -26,11 +26,11 @@ func main() {
 		panic(err)
 	}
 	defer log.Sync()
-	fmt.Println("DB USER:", cfg.DBConfig.User)
-	fmt.Println("DB PASSWORD:", cfg.DBConfig.Password)
-	fmt.Println("DBNAME",cfg.DBConfig.DBName)
-	fmt.Println("HOST:",cfg.DBConfig.Host)
-	fmt.Println("PORT",cfg.Port)
+	fmt.Println("POSTGRES_USER:", cfg.DBConfig.User)
+	fmt.Println("POSTGRES_PASSWORD:", cfg.DBConfig.Password)
+	fmt.Println("POSTGRES_DB:",cfg.DBConfig.DBName)
+	fmt.Println("POSTGRES_HOST:",cfg.DBConfig.Host)
+	fmt.Println("POSTGRES_PORT:",cfg.DBConfig.Port)
 
 	dsn, err := db.CreateDSN(db.Config{
 		Host:     cfg.DBConfig.Host,

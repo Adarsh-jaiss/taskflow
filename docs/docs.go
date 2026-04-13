@@ -799,7 +799,8 @@ const docTemplate = `{
             ],
             "properties": {
                 "assignee_id": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "703ad525-3074-46d2-80b5-51c70223baab"
                 },
                 "description": {
                     "type": "string",
@@ -807,7 +808,8 @@ const docTemplate = `{
                     "example": "Configure build, test, and lint checks"
                 },
                 "due_date": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "2026-05-25T18:00:00Z"
                 },
                 "priority": {
                     "allOf": [
@@ -841,7 +843,7 @@ const docTemplate = `{
             "properties": {
                 "email": {
                     "type": "string",
-                    "example": "adarsh@example.com"
+                    "example": "aj@example.com"
                 },
                 "password": {
                     "type": "string",
@@ -883,7 +885,8 @@ const docTemplate = `{
             "type": "object",
             "properties": {
                 "assignee_id": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "703ad525-3074-46d2-80b5-51c70223baab"
                 },
                 "description": {
                     "type": "string",
@@ -891,7 +894,8 @@ const docTemplate = `{
                     "example": "Add live order status updates for users"
                 },
                 "due_date": {
-                    "type": "string"
+                    "type": "string",
+                    "example": "2026-05-22T18:00:00Z"
                 },
                 "priority": {
                     "minLength": 1,
@@ -936,7 +940,7 @@ const docTemplate = `{
                 },
                 "password": {
                     "type": "string",
-                    "example": "securepassword123"
+                    "example": "securepassword1234"
                 }
             }
         },

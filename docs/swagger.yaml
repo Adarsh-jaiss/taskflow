@@ -23,12 +23,14 @@ definitions:
   dto.CreateTaskRequest:
     properties:
       assignee_id:
+        example: 703ad525-3074-46d2-80b5-51c70223baab
         type: string
       description:
         example: Configure build, test, and lint checks
         minLength: 1
         type: string
       due_date:
+        example: "2026-05-25T18:00:00Z"
         type: string
       priority:
         allOf:
@@ -50,7 +52,7 @@ definitions:
   dto.Login:
     properties:
       email:
-        example: adarsh@example.com
+        example: aj@example.com
         type: string
       password:
         example: securepassword123
@@ -82,12 +84,14 @@ definitions:
   dto.UpdateTaskRequest:
     properties:
       assignee_id:
+        example: 703ad525-3074-46d2-80b5-51c70223baab
         type: string
       description:
         example: Add live order status updates for users
         minLength: 1
         type: string
       due_date:
+        example: "2026-05-22T18:00:00Z"
         type: string
       priority:
         allOf:
@@ -113,7 +117,7 @@ definitions:
         example: Adarsh
         type: string
       password:
-        example: securepassword123
+        example: securepassword1234
         type: string
     required:
     - email

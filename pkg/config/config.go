@@ -12,9 +12,7 @@ type Config struct {
 	AppEnv                string
 	Port                  string
 	JWTAccessTokenSecret  string
-	JWTRefreshTokenSecret string
 	DBConfig              db.Config
-	ResendAPIKey          string
 }
 
 func getEnv(key, fallback string) string {
@@ -47,24 +45,23 @@ func load() *Config {
 		env = "development"
 	}
 
-	err := godotenv.Load(".env." + env)
-	if err != nil {
-		// TODO : Add logging
-		panic(err)
-	}
+	// err := godotenv.Load(".env." + env)
+	// if err != nil {
+	// 	// TODO : Add logging
+	// 	panic(err)
+	// }
+	_ = godotenv.Load()
 	return &Config{
 		AppEnv:                getEnv("APP_ENV", env),
 		Port:                  getEnv("PORT", "8080"),
 		JWTAccessTokenSecret:  getEnv("JWT_ACCESS_TOKEN_SECRET", ""),
-		JWTRefreshTokenSecret: getEnv("JWT_REFRESH_TOKEN_SECRET", ""),
 		DBConfig: db.Config{
-			Host:     getEnv("DB_HOST", ""),
-			Port:     getEnv("DB_PORT", ""),
-			DBName:   getEnv("DBNAME", ""),
-			Password: getEnv("DB_PASSWORD", ""),
-			User:     getEnv("DB_USER", ""),
+			Host:     getEnv("POSTGRES_HOST", ""),
+			Port:     getEnv("POSTGRES_PORT", ""),
+			DBName:   getEnv("POSTGRES_DB", ""),
+			Password: getEnv("POSTGRES_PASSWORD", ""),
+			User:     getEnv("POSTGRES_USER", ""),
 			SSLMode:  getEnv("DB_SSL_MODE", ""),
 		},
-		ResendAPIKey: getEnv("RESEND_API_KEY", ""),
 	}
 }

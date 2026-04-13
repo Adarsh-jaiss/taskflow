@@ -2,10 +2,13 @@ package logger
 
 import (
 	"context"
+	"os"
+	"path/filepath"
 	"time"
 
 	"go.uber.org/zap"
 	"go.uber.org/zap/zapcore"
+	"gopkg.in/natefinch/lumberjack.v2"
 )
 
 type contextKey struct{}
@@ -40,10 +43,37 @@ func InitLogger(env string) (*zap.Logger, zap.AtomicLevel, error) {
 	//  Disable default stacktrace
 	config.DisableStacktrace = true
 
-	logger, err := config.Build(
-		zap.AddCaller(),
-		zap.AddStacktrace(zap.PanicLevel))
-	return logger, level, err
+	logDir := os.Getenv("LOG_DIR")
+	if logDir == "" {
+		logDir = filepath.Join(".", "logs")
+	}
+
+	if err := os.MkdirAll(logDir, 0o755); err != nil {
+		return nil, level, err
+	}
+
+	fileWriter := zapcore.AddSync(&lumberjack.Logger{
+		Filename:   filepath.Join(logDir, "app.log"),
+		MaxSize:    10,
+		MaxBackups: 5,
+		MaxAge:     14,
+		Compress:   true,
+	})
+
+	consoleWriter := zapcore.AddSync(os.Stdout)
+
+	encoder := zapcore.NewJSONEncoder(config.EncoderConfig)
+	if env == "development" {
+		encoder = zapcore.NewConsoleEncoder(config.EncoderConfig)
+	}
+
+	core := zapcore.NewTee(
+		zapcore.NewCore(encoder, consoleWriter, level),
+		zapcore.NewCore(encoder, fileWriter, level),
+	)
+
+	logger := zap.New(core, zap.AddCaller(), zap.AddStacktrace(zap.PanicLevel))
+	return logger, level, nil
 }
 
 // WithContext stores the logger inside a standard context.Context

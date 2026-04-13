@@ -27,6 +27,7 @@ CREATE TABLE tasks (
     priority task_priority NOT NULL DEFAULT 'medium',
     project_id UUID NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
     assignee_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_by UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     due_date DATE,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()

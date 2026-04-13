@@ -18,26 +18,28 @@ create-migration:
 	@migrate create -ext=sql -dir=internal/database/migrations -seq init
 
 migrate-up-postgres:
-	@set -a; . ./.env.development; set +a; \
+	@if [ -z "$$POSTGRES_HOST" ] && [ -f ./.env ]; then set -a; . ./.env; set +a; fi; \
 	migrate -path=internal/database/migrations \
-	-database "postgres://$$DB_USER:$$DB_PASSWORD@$$DB_HOST:$$DB_PORT/$$DBNAME?sslmode=$$DB_SSL_MODE" \
+	-database "postgres://$${POSTGRES_USER:-postgres}:$${POSTGRES_PASSWORD:-rootpassword}@$${POSTGRES_HOST:-localhost}:$${POSTGRES_PORT:-5432}/$${POSTGRES_DB:-taskflow}?sslmode=$${DB_SSL_MODE:-disable}" \
 	-verbose up
+
+migrate-postgres-up: migrate-up-postgres
 
 
 migrate-down-postgres:
-	@set -a; . ./.env.development; set +a; \
+	@if [ -z "$$POSTGRES_HOST" ] && [ -f ./.env ]; then set -a; . ./.env; set +a; fi; \
 	migrate -path=internal/database/migrations \
-	-database "postgres://$$DB_USER:$$DB_PASSWORD@$$DB_HOST:$$DB_PORT/$$DBNAME?sslmode=$$DB_SSL_MODE" \
+	-database "postgres://$${POSTGRES_USER:-postgres}:$${POSTGRES_PASSWORD:-rootpassword}@$${POSTGRES_HOST:-localhost}:$${POSTGRES_PORT:-5432}/$${POSTGRES_DB:-taskflow}?sslmode=$${DB_SSL_MODE:-disable}" \
 	-verbose down
 
 migrate-reset:
-	@set -a; . ./.env.development; set +a; \
+	@if [ -z "$$POSTGRES_HOST" ] && [ -f ./.env ]; then set -a; . ./.env; set +a; fi; \
 	migrate -path internal/database/migrations \
-	-database "postgres://$$DB_USER:$$DB_PASSWORD@$$DB_HOST:$$DB_PORT/$$DBNAME?sslmode=$$DB_SSL_MODE" \
+	-database "postgres://$${POSTGRES_USER:-postgres}:$${POSTGRES_PASSWORD:-rootpassword}@$${POSTGRES_HOST:-localhost}:$${POSTGRES_PORT:-5432}/$${POSTGRES_DB:-taskflow}?sslmode=$${DB_SSL_MODE:-disable}" \
 	force $(VERSION)
 
 migrate-drop:
-	@set -a; . ./.env.development; set +a; \
+	@if [ -z "$$POSTGRES_HOST" ] && [ -f ./.env ]; then set -a; . ./.env; set +a; fi; \
 	migrate -path internal/database/migrations \
-	-database "postgres://$$DB_USER:$$DB_PASSWORD@$$DB_HOST:$$DB_PORT/$$DBNAME?sslmode=$$DB_SSL_MODE" \
+	-database "postgres://$${POSTGRES_USER:-postgres}:$${POSTGRES_PASSWORD:-rootpassword}@$${POSTGRES_HOST:-localhost}:$${POSTGRES_PORT:-5432}/$${POSTGRES_DB:-taskflow}?sslmode=$${DB_SSL_MODE:-disable}" \
 	drop -f
