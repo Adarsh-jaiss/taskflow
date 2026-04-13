@@ -19,15 +19,18 @@ type IProjectInteractor interface {
 	UpdateProject(ctx context.Context, req dto.UpdateProjectRequest, projectID, userID string) error
 	GetProjectsByUser(ctx context.Context, userID string, page, limit int) ([]dto.ProjectResponse, error)
 	GetProjectByID(ctx context.Context, projectID string) (*dto.ProjectResponse, error)
+	GetProjectStats(ctx context.Context, projectID string) (*dto.ProjectStatsResponse, error)
 }
 
 type ProjectInteractor struct {
-	repo repository.ProjectRepository
+	repo     repository.ProjectRepository
+	taskRepo repository.Tasks
 }
 
-func NewProjectInteractor(r repository.ProjectRepository) IProjectInteractor {
+func NewProjectInteractor(r repository.ProjectRepository, t repository.Tasks) IProjectInteractor {
 	return &ProjectInteractor{
-		repo: r,
+		repo:     r,
+		taskRepo: t,
 	}
 }
 
@@ -190,4 +193,30 @@ func (p *ProjectInteractor) GetProjectByID(ctx context.Context, projectID string
 	}
 
 	return response, nil
+}
+
+func (p *ProjectInteractor) GetProjectStats(ctx context.Context, projectID string) (*dto.ProjectStatsResponse, error) {
+	log := logger.FromContext(ctx)
+
+	statusStats, err := p.taskRepo.GetTaskStatsByStatus(ctx, projectID)
+	if err != nil {
+		log.Error("failed to fetch status stats", zap.Error(err))
+		return nil, err
+	}
+
+	assigneeStats, err := p.taskRepo.GetTaskStatsByAssignee(ctx, projectID)
+	if err != nil {
+		log.Error("failed to fetch assignee stats", zap.Error(err))
+		return nil, err
+	}
+
+	dtoAssigneeStats := make([]dto.AssigneeStats, len(assigneeStats))
+	for i, stat := range assigneeStats {
+		dtoAssigneeStats[i] = dto.AssigneeStats(stat)
+	}
+
+	return &dto.ProjectStatsResponse{
+		ByStatus:   statusStats,
+		ByAssignee: dtoAssigneeStats,
+	}, nil
 }

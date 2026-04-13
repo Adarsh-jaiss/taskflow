@@ -216,7 +216,7 @@ func (p *ProjectController) DeleteProject(c *gin.Context) {
 // @Param limit query int false "Items per page"
 // @Success 200 {object} utils.SuccessResponse
 // @Failure 401 {object} utils.ErrorResponse
-// @Failure 500 {object} utils.
+// @Failure 500 {object} utils.ErrorResponse
 // @Router /v1/projects [get]
 func (p *ProjectController) GetProjects(c *gin.Context) {
 	ctx := c.Request.Context()
@@ -235,20 +235,26 @@ func (p *ProjectController) GetProjects(c *gin.Context) {
 	}
 
 	page := 1
-	limit := 10
+	limit := 30
 
 	if v := c.Query("page"); v != "" {
 		if n, err := strconv.Atoi(v); err == nil && n > 0 {
 			page = n
 		}
 	}
+
 	if v := c.Query("limit"); v != "" {
-		if n, err := strconv.Atoi(v); err == nil && n > 0 && n <= 100 {
-			limit = n
+		if n, err := strconv.Atoi(v); err == nil {
+			if n > 0 {
+				limit = n
+			}
+			if limit > 100 {
+				limit = 100
+			}
 		}
 	}
 
-	projects, err := p.IProjectInteractor.GetProjectsByUser(ctx, userID, page, limit)
+	projects, err := p.IProjectInteractor.GetProjectsByUser(ctx, userID, page, limit+1)
 	if err != nil {
 		log.Error("failed to fetch projects", zap.Error(err))
 
@@ -261,10 +267,17 @@ func (p *ProjectController) GetProjects(c *gin.Context) {
 		return
 	}
 
+	hasMore := false
+	if len(projects) > limit {
+		hasMore = true
+		projects = projects[:limit]
+	}
+
 	utils.JSONSuccess(c, 200, gin.H{
-		"projects":  projects,
-		"page":  page,
-		"limit": limit,
+		"projects": projects,
+		"page":     page,
+		"limit":    limit,
+		"has_more":hasMore,
 	})
 }
 
@@ -306,4 +319,44 @@ func (p *ProjectController) GetProjectByID(c *gin.Context) {
 	}
 
 	utils.JSONSuccess(c, 200, project)
+}
+
+// GetProjectStats godoc
+// @Summary Get project stats
+// @Description Get task statistics for a project (counts by status and by assignee)
+// @Tags projects
+// @Accept json
+// @Produce json
+// @Security BearerAuth
+// @Param id path string true "Project ID"
+// @Success 200 {object} utils.SuccessResponse{data=dto.ProjectStatsResponse}
+// @Failure 400 {object} utils.ErrorResponse
+// @Failure 401 {object} utils.ErrorResponse
+// @Failure 404 {object} utils.ErrorResponse
+// @Failure 500 {object} utils.ErrorResponse
+// @Router /v1/projects/{id}/stats [get]
+func (p *ProjectController) GetProjectStats(c *gin.Context) {
+	ctx := c.Request.Context()
+	log := logger.FromContext(ctx)
+
+	projectID := c.Param("id")
+	if projectID == "" {
+		utils.JSONError(c, 400, "BAD_REQUEST", "project id is required")
+		return
+	}
+
+	stats, err := p.IProjectInteractor.GetProjectStats(ctx, projectID)
+	if err != nil {
+		log.Error("failed to fetch stats", zap.Error(err))
+
+		if httpErr, ok := err.(*utils.HTTPError); ok {
+			utils.JSONFromHTTPError(c, httpErr)
+			return
+		}
+
+		utils.JSONError(c, 500, "INTERNAL_SERVER_ERROR", "Something went wrong")
+		return
+	}
+
+	utils.JSONSuccess(c, 200, stats)
 }

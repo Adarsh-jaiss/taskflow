@@ -17,11 +17,41 @@ const (
 type Task struct {
 	ID          string
 	Title       string
-	Description string
+	Description *string
 	Status      TaskStatus
 	Priority    TaskPriority
-	AssigneeID  string
+	AssigneeID  *string
+	CreatedBy   string
+	ProjectID   string
 	DueDate     *time.Time
 	CreatedAt   time.Time
 	UpdatedAt   time.Time
+}
+
+func (s TaskStatus) IsValid() bool {
+	switch s {
+	case TaskStatusTodo, TaskStatusInProgress, TaskStatusDone:
+		return true
+	default:
+		return false
+	}
+}
+
+func (s TaskPriority) IsValid() bool {
+	switch s {
+	case TaskPriorityLow, TaskPriorityMedium, TaskPriorityHigh:
+		return true
+	default:
+		return false
+	}
+}
+
+type AssigneeStats struct {
+	AssigneeID string
+	Count      int
+}
+
+type ProjectStatsResponse struct {
+	ByStatus   map[string]int
+	ByAssignee []AssigneeStats
 }

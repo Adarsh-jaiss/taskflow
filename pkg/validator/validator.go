@@ -24,6 +24,12 @@ func registerCustomValidators(v *v10.Validate) {
 		value := fl.Field().String()
 		return !htmlTagRegex.MatchString(value)
 	})
+
+	alphanumspaceRegex := regexp.MustCompile(`^[a-zA-Z0-9\s]+$`)
+	v.RegisterValidation("alphanumspace", func(fl v10.FieldLevel) bool {
+		value := fl.Field().String()
+		return alphanumspaceRegex.MatchString(value)
+	})
 }
 
 func FieldErrors(err error) map[string]string {

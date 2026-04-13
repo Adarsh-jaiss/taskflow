@@ -44,6 +44,7 @@ func NewInternalServerError() *HTTPError {
 	}
 }
 
+
 func NotFoundError(message string) *HTTPError {
 	return &HTTPError{
 		Status: http.StatusNotFound,

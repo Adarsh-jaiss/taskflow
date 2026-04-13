@@ -1,13 +1,51 @@
 basePath: /
 definitions:
+  dto.AssigneeStats:
+    properties:
+      assignee_id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+      count:
+        example: 4
+        type: integer
+    type: object
   dto.CreateProjectRequest:
     properties:
       description:
+        example: Revamp landing page and checkout flow
         type: string
       name:
+        example: Website Redesign
         type: string
     required:
     - name
+    type: object
+  dto.CreateTaskRequest:
+    properties:
+      assignee_id:
+        type: string
+      description:
+        example: Configure build, test, and lint checks
+        minLength: 1
+        type: string
+      due_date:
+        type: string
+      priority:
+        allOf:
+        - $ref: '#/definitions/models.TaskPriority'
+        example: high
+      status:
+        allOf:
+        - $ref: '#/definitions/models.TaskStatus'
+        example: todo
+      title:
+        example: Set up CI pipeline
+        minLength: 1
+        type: string
+    required:
+    - priority
+    - status
+    - title
     type: object
   dto.Login:
     properties:
@@ -21,14 +59,50 @@ definitions:
     - email
     - password
     type: object
+  dto.ProjectStatsResponse:
+    properties:
+      by_assignee:
+        items:
+          $ref: '#/definitions/dto.AssigneeStats'
+        type: array
+      by_status:
+        additionalProperties:
+          type: integer
+        type: object
+    type: object
   dto.UpdateProjectRequest:
     properties:
       description:
+        example: Finalize MVP and release plan
         type: string
       name:
+        example: Mobile App Launch
         type: string
-    required:
-    - name
+    type: object
+  dto.UpdateTaskRequest:
+    properties:
+      assignee_id:
+        type: string
+      description:
+        example: Add live order status updates for users
+        minLength: 1
+        type: string
+      due_date:
+        type: string
+      priority:
+        allOf:
+        - $ref: '#/definitions/models.TaskPriority'
+        example: medium
+        minLength: 1
+      status:
+        allOf:
+        - $ref: '#/definitions/models.TaskStatus'
+        example: done
+        minLength: 1
+      title:
+        example: Implement order tracking
+        minLength: 1
+        type: string
     type: object
   dto.User:
     properties:
@@ -46,6 +120,26 @@ definitions:
     - name
     - password
     type: object
+  models.TaskPriority:
+    enum:
+    - low
+    - medium
+    - high
+    type: string
+    x-enum-varnames:
+    - TaskPriorityLow
+    - TaskPriorityMedium
+    - TaskPriorityHigh
+  models.TaskStatus:
+    enum:
+    - todo
+    - in_progress
+    - done
+    type: string
+    x-enum-varnames:
+    - TaskStatusTodo
+    - TaskStatusInProgress
+    - TaskStatusDone
   utils.APIError:
     properties:
       code:
@@ -337,6 +431,224 @@ paths:
       summary: Update project
       tags:
       - projects
+  /v1/projects/{id}/stats:
+    get:
+      consumes:
+      - application/json
+      description: Get task statistics for a project (counts by status and by assignee)
+      parameters:
+      - description: Project ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/utils.SuccessResponse'
+            - properties:
+                data:
+                  $ref: '#/definitions/dto.ProjectStatsResponse'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Get project stats
+      tags:
+      - projects
+  /v1/projects/{id}/tasks:
+    get:
+      consumes:
+      - application/json
+      description: List tasks for a project with optional filters and pagination
+      parameters:
+      - description: Project ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Task status (todo, in_progress, done)
+        in: query
+        name: status
+        type: string
+      - description: Assignee ID
+        in: query
+        name: assignee
+        type: string
+      - description: Page number
+        in: query
+        name: page
+        type: integer
+      - description: Items per page
+        in: query
+        name: limit
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.SuccessResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: List tasks
+      tags:
+      - tasks
+    post:
+      consumes:
+      - application/json
+      description: Create a task inside a project
+      parameters:
+      - description: Project ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Task payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.CreateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/utils.SuccessResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Create task
+      tags:
+      - tasks
+  /v1/tasks/{id}:
+    delete:
+      consumes:
+      - application/json
+      description: Delete a task (project owner or task creator only)
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.SuccessResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Delete task
+      tags:
+      - tasks
+    patch:
+      consumes:
+      - application/json
+      description: Update task fields (partial update)
+      parameters:
+      - description: Task ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Update payload
+        in: body
+        name: request
+        required: true
+        schema:
+          $ref: '#/definitions/dto.UpdateTaskRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/utils.SuccessResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/utils.ErrorResponse'
+      security:
+      - BearerAuth: []
+      summary: Update task
+      tags:
+      - tasks
 securityDefinitions:
   BearerAuth:
     in: header

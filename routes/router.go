@@ -27,8 +27,12 @@ func Routes(db *sql.DB, log *zap.Logger, atomicLevel zap.AtomicLevel, cfg *confi
 	authController := controllers.NewUserAuthController(authInteractor)
 
 	projectRepo := repository.NewProjectRepository(db)
-	projectInteractor := service.NewProjectInteractor(*projectRepo)
+	taskRepo := repository.NewTaskRepository(db)
+	projectInteractor := service.NewProjectInteractor(*projectRepo, taskRepo)
 	projectController := controllers.NewProjectController(projectInteractor)
+
+	taskInteractor := service.NewTasksInteractor(*taskRepo, *projectRepo)
+	taskController := controllers.NewTaskController(taskInteractor)
 
 	r := gin.Default()
 	if v, ok := binding.Validator.Engine().(*validator.Validate); ok {
@@ -64,6 +68,14 @@ func Routes(db *sql.DB, log *zap.Logger, atomicLevel zap.AtomicLevel, cfg *confi
 	projects.GET("/:id", projectController.GetProjectByID)
 	projects.PATCH("/:id", projectController.UpdateProject)
 	projects.DELETE("/:id", projectController.DeleteProject)
+	projects.GET("/:id/stats", projectController.GetProjectStats)
+
+	projects.GET("/:id/tasks", taskController.GetTasks)
+	projects.POST("/:id/tasks", taskController.CreateTask)
+
+	tasks := protected.Group("/tasks")
+	tasks.PATCH("/:id", taskController.UpdateTask)
+	tasks.DELETE("/:id", taskController.DeleteTask)
 
 	r.Run()
 }
