@@ -118,6 +118,33 @@ make run
 
 Swagger documentation is available at `http://localhost:8080/v1/docs/index.html` after starting the server. It includes details on all endpoints, request/response schemas, and authentication requirements.
 
+## 5. Integration tests
+
+Only these 3 integration test cases are currently covered:
+- `TestAuthRegisterAndLogin`
+  - covers `POST /v1/auth/register` and `POST /v1/auth/login`
+- `TestAuthLoginUnauthorizedForWrongPassword`
+  - covers invalid login response for `POST /v1/auth/login`
+- `TestTasksCreateAndListForProject`
+  - covers `POST /v1/projects/:id/tasks` and verification via `GET /v1/projects/:id/tasks`
+
+Test files:
+- `tests/integration/auth_routes_test.go`
+- `tests/integration/tasks_routes_test.go`
+- `tests/integration/test_helpers.go`
+
+Prerequisites:
+- Postgres must be running and reachable using env values from `.env`
+
+Run tests:
+```bash
+# start the project (or postgres)
+docker-compose up -d 
+
+# run integration tests without cache
+go test -count=1 ./tests/integration -v
+```
+
 
 
 ### View production logs
@@ -151,7 +178,7 @@ curl -X POST http://localhost:8080/v1/admin/log-level \
   -d '{"level":"debug"}'
 ```
 
-## 5. What I'd Do With More Time
+## 6. What I'd Do With More Time
 
 If I had more time, I would focus on:
 
