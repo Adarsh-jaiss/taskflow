@@ -1,0 +1,294 @@
+{
+  "info": {
+    "_postman_id": "7a6fbf1f-5436-4686-91fb-e5f4feebf2d9",
+    "name": "TaskFlow API",
+    "description": "Collection to test all TaskFlow API routes.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "access_token", "value": "" },
+    { "key": "project_id", "value": "e2c3bb0d-fec2-45b7-ab71-4205134fcffd" },
+    { "key": "task_id", "value": "5a6ea546-f74b-49ed-b2b1-dd16399ed3d4" },
+    { "key": "register_name", "value": "Adarsh" },
+    { "key": "register_email", "value": "adarsh@example.com" },
+    { "key": "register_password", "value": "securepassword1234" },
+    { "key": "login_email", "value": "aj@example.com" },
+    { "key": "login_password", "value": "securepassword123" },
+    { "key": "assignee_id", "value": "703ad525-3074-46d2-80b5-51c70223baab" },
+    { "key": "due_date", "value": "2026-05-25T18:00:00Z" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/v1/health", "host": ["{{baseUrl}}"], "path": ["v1", "health"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": ["pm.test('health is 200', function () { pm.response.to.have.status(200); });"]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Docs",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/v1/docs/index.html", "host": ["{{baseUrl}}"], "path": ["v1", "docs", "index.html"] }
+      }
+    },
+    {
+      "name": "Auth - Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"{{register_name}}\",\n  \"email\": \"{{register_email}}\",\n  \"password\": \"{{register_password}}\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/v1/auth/register", "host": ["{{baseUrl}}"], "path": ["v1", "auth", "register"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('register returns 201 or 400 (already exists)', function () {",
+              "  pm.expect([201, 400]).to.include(pm.response.code);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{login_email}}\",\n  \"password\": \"{{login_password}}\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/v1/auth/login", "host": ["{{baseUrl}}"], "path": ["v1", "auth", "login"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('login returns 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "const token = json && json.data ? json.data.access_token : '';",
+              "pm.expect(token).to.be.a('string').and.not.empty;",
+              "pm.collectionVariables.set('access_token', token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin - Change Log Level",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"level\": \"info\"\n}" },
+        "url": { "raw": "{{baseUrl}}/v1/admin/log-level", "host": ["{{baseUrl}}"], "path": ["v1", "admin", "log-level"] }
+      }
+    },
+    {
+      "name": "Projects - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Postman Project\",\n  \"description\": \"Project created from Postman collection\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/v1/projects", "host": ["{{baseUrl}}"], "path": ["v1", "projects"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('project create returns 201', function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects - List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/v1/projects?page=1&limit=20",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "projects"],
+          "query": [{ "key": "page", "value": "1" }, { "key": "limit", "value": "20" }]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('project list returns 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "const projects = json && json.data ? json.data.projects : [];",
+              "pm.test('projects payload exists', function () { pm.expect(projects).to.be.an('array'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects - Get By ID",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": { "raw": "{{baseUrl}}/v1/projects/{{project_id}}", "host": ["{{baseUrl}}"], "path": ["v1", "projects", "{{project_id}}"] }
+      }
+    },
+    {
+      "name": "Projects - Update",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Postman Project Updated\"\n}" },
+        "url": { "raw": "{{baseUrl}}/v1/projects/{{project_id}}", "host": ["{{baseUrl}}"], "path": ["v1", "projects", "{{project_id}}"] }
+      }
+    },
+    {
+      "name": "Projects - Stats",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": { "raw": "{{baseUrl}}/v1/projects/{{project_id}}/stats", "host": ["{{baseUrl}}"], "path": ["v1", "projects", "{{project_id}}", "stats"] }
+      }
+    },
+    {
+      "name": "Tasks - Create",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Set up CI pipeline\",\n  \"description\": \"Configure build, test, and lint checks\",\n  \"status\": \"todo\",\n  \"priority\": \"high\",\n  \"assignee_id\": \"{{assignee_id}}\",\n  \"due_date\": \"{{due_date}}\"\n}"
+        },
+        "url": { "raw": "{{baseUrl}}/v1/projects/{{project_id}}/tasks", "host": ["{{baseUrl}}"], "path": ["v1", "projects", "{{project_id}}", "tasks"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('task create returns 201', function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasks - List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": { "raw": "{{baseUrl}}/v1/projects/{{project_id}}/tasks", "host": ["{{baseUrl}}"], "path": ["v1", "projects", "{{project_id}}", "tasks"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('task list returns 200', function () { pm.response.to.have.status(200); });",
+              "const json = pm.response.json();",
+              "const tasks = json && json.data ? json.data.tasks : [];",
+              "if (tasks && tasks.length > 0 && tasks[0].id) {",
+              "  pm.collectionVariables.set('task_id', tasks[0].id);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tasks - List (Filtered by status)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": {
+          "raw": "{{baseUrl}}/v1/projects/{{project_id}}/tasks?status=todo",
+          "host": ["{{baseUrl}}"],
+          "path": ["v1", "projects", "{{project_id}}", "tasks"],
+          "query": [{ "key": "status", "value": "todo" }]
+        }
+      }
+    },
+    {
+      "name": "Tasks - Update",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{access_token}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"in_progress\",\n  \"priority\": \"medium\"\n}" },
+        "url": { "raw": "{{baseUrl}}/v1/tasks/{{task_id}}", "host": ["{{baseUrl}}"], "path": ["v1", "tasks", "{{task_id}}"] }
+      }
+    },
+    {
+      "name": "Tasks - Delete",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": { "raw": "{{baseUrl}}/v1/tasks/{{task_id}}", "host": ["{{baseUrl}}"], "path": ["v1", "tasks", "{{task_id}}"] }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('task delete returns 200 or 404', function () {",
+              "  pm.expect([200, 404]).to.include(pm.response.code);",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Projects - Delete",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+        "url": { "raw": "{{baseUrl}}/v1/projects/{{project_id}}", "host": ["{{baseUrl}}"], "path": ["v1", "projects", "{{project_id}}"] }
+      }
+    }
+  ]
+}

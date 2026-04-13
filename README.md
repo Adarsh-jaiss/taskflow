@@ -118,6 +118,8 @@ make run
 
 Swagger documentation is available at `http://localhost:8080/v1/docs/index.html` after starting the server. It includes details on all endpoints, request/response schemas, and authentication requirements.
 
+Or if you to use postman, you can import the `postman/taskflow.postman_collection.json` file into your postman collection.
+
 ## 5. Integration tests
 
 Only these 3 integration test cases are currently covered:
